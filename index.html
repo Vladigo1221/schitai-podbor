@@ -1,0 +1,507 @@
+﻿<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Считай и Подбирай — Калькулятор и Поиск Товаров</title>
+<style>
+:root{--p:#2563eb;--bg:#f1f5f9;--c:#fff;--t:#0f172a;--m:#64748b;--b:#e2e8f0}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{background:var(--bg);color:var(--t);padding:20px;line-height:1.5}
+.wrap{max-width:1050px;margin:0 auto}
+header{text-align:center;margin-bottom:20px}
+.mtabs{display:flex;gap:10px;justify-content:center;margin-bottom:20px;flex-wrap:wrap}
+.mtab{padding:12px 24px;font-size:16px;font-weight:600;border:2px solid var(--b);background:var(--c);border-radius:12px;cursor:pointer}
+.mtab.act{background:var(--p);color:#fff;border-color:var(--p)}
+.stabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;background:var(--c);padding:10px;border-radius:12px;border:1px solid var(--b)}
+.stab{padding:8px 14px;font-size:14px;border:none;background:transparent;border-radius:8px;cursor:pointer;color:var(--m)}
+.stab.act{background:#eff6ff;color:var(--p);font-weight:600}
+.panel{background:var(--c);padding:22px;border-radius:16px;border:1px solid var(--b);display:none}
+.panel.act{display:block}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:16px}
+.fld label{display:block;font-size:12px;color:var(--m);margin-bottom:5px;font-weight:600}
+input,select{width:100%;padding:10px 12px;border:1px solid var(--b);border-radius:8px;font-size:15px}
+.btn{padding:11px 22px;background:var(--p);color:#fff;border:none;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer}
+.res{margin-top:16px;padding:14px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;color:#166534;font-size:15px}
+.pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:340px;margin:14px 0}
+.k{padding:14px;font-size:18px;font-weight:600;border:1px solid #cbd5e1;background:#f8fafc;border-radius:10px;cursor:pointer}
+.k.op{background:#eff6ff;color:var(--p);border-color:#bfdbfe}
+.k.cl{background:#fee2e2;color:#dc2626;border-color:#fecaca}
+.fwrap{display:flex;align-items:center;gap:14px;margin-bottom:16px;flex-wrap:wrap}
+.fbox{display:flex;flex-direction:column;width:85px;gap:5px}
+.fbox input{text-align:center}
+.fline{height:2px;background:var(--t)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;margin-top:14px}
+.card{border:1px solid var(--b);border-radius:12px;padding:15px;display:flex;flex-direction:column;justify-content:space-between;background:#fff}
+.slinks{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.sbtn{flex:1;text-align:center;padding:8px;color:#fff;text-decoration:none;border-radius:6px;font-size:12px;font-weight:600;min-width:75px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.tag{background:#eff6ff;color:var(--p);border:none;padding:6px 12px;border-radius:16px;font-size:13px;cursor:pointer;font-weight:600}
+body.dark{--bg:#0f172a;--c:#1e293b;--t:#f8fafc;--m:#94a3b8;--b:#334155} body.dark input,body.dark select{background:#0f172a;color:#f8fafc;border-color:#334155} body.dark .k{background:#1e293b;color:#f8fafc;border-color:#334155} body.dark .card{background:#1e293b} body.dark .res{background:#064e3b;color:#a7f3d0;border-color:#065f46} body.big{font-size:18px} body.big input,body.big select,body.big .btn{font-size:17px} .set-bar{display:none;background:var(--c);border:1px solid var(--b);border-radius:14px;padding:16px;margin-bottom:18px} .seo-sec{margin-top:24px;background:var(--c);border:1px solid var(--b);border-radius:16px;padding:24px} .seo-sec h2{font-size:20px;margin-bottom:14px} .seo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px} .seo-card{background:var(--bg);padding:16px;border-radius:12px;border:1px solid var(--b)} .seo-card h3{font-size:16px;margin-bottom:6px;color:var(--p)} .seo-card p{font-size:14px;color:var(--m)} .m-bg{display:none;position:fixed;inset:0;background:rgba(15,23,42,0.65);z-index:999;align-items:center;justify-content:center;padding:16px} .m-box{background:var(--c);color:var(--t);border:1px solid var(--b);border-radius:16px;padding:24px;max-width:400px;width:100%;text-align:center;box-shadow:0 10px 25px rgba(0,0,0,0.2)} .shop-note{background:var(--bg);border:1px solid var(--b);border-left:4px solid var(--p);border-radius:10px;padding:12px 16px;margin:14px 0;font-size:13px;color:var(--m);display:flex;gap:10px;align-items:flex-start;line-height:1.45} .shop-note{background:var(--bg);border:1px solid var(--b);border-left:4px solid var(--p);border-radius:10px;padding:12px 16px;margin:14px 0;font-size:13px;color:var(--m);display:flex;gap:10px;align-items:flex-start;line-height:1.45} .smart-box{grid-column:1/-1;width:100%;box-sizing:border-box;background:var(--bg);border:1px solid var(--b);border-radius:16px;padding:18px;margin-bottom:20px}
+ .smart-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0}
+ .scard{border-radius:12px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;text-decoration:none;font-weight:600;transition:transform .15s,opacity .15s;min-height:86px;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+ .scard:hover{transform:translateY(-2px);opacity:.95}
+ .scard-wb{background:linear-gradient(135deg,#cb11ab,#481173);color:#fff}
+ .scard-ozon{background:#005bff;color:#fff}
+ .scard-dns{background:#fc8507;color:#fff}
+ .scard-ym{background:#fc0;color:#111}
+ .scard small{font-size:11px;opacity:.85;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:4px}
+ .honest-note{font-size:12px;color:var(--m);background:var(--c);border:1px solid var(--b);border-radius:10px;padding:10px 14px;line-height:1.4}
+</style></head><body><div class="wrap">
+<div style="text-align:right;margin-bottom:8px"><button class="tag" onclick="toggleSet()">⚙️ Настройки вида и точности</button></div><div class="set-bar" id="set-panel"><div class="row"><div class="fld"><label>Тема оформления</label><select id="s-theme" onchange="applySet()"><option value="light">☀️ Светлая тема</option><option value="dark">🌙 Темная тема</option></select></div><div class="fld"><label>Основной цвет</label><select id="s-color" onchange="applySet()"><option value="#2563eb">Синий (стандарт)</option><option value="#059669">Изумрудный</option><option value="#7c3aed">Фиолетовый</option><option value="#ea580c">Оранжевый</option></select></div><div class="fld"><label>Размер текста</label><select id="s-size" onchange="applySet()"><option value="norm">Обычный</option><option value="big">Крупный (для удобства)</option></select></div><div class="fld"><label>Знаков после запятой</label><select id="s-dec" onchange="applySet()"><option value="2">2 знака (для денег)</option><option value="4" selected>4 знака (стандарт)</option><option value="6">6 знаков (точный)</option></select></div></div></div><header><h1>Считай и Подбирай</h1><p>Умный калькулятор с понятными полями + подбор реальных товаров</p></header>
+<div class="mtabs"><button class="mtab act" id="m-calc" onclick="go('calc-basic')">🧮 Калькулятор</button><button class="mtab" id="m-items" onclick="go('items-search')">🛍️ Поиск предметов</button></div>
+<div id="sec-calc">
+<div class="stabs">
+<button class="stab act" data-r="calc-basic" onclick="go('calc-basic')">Обычный</button>
+<button class="stab" data-r="calc-perc" onclick="go('calc-perc')">Проценты и налоги</button>
+<button class="stab" data-r="calc-frac" onclick="go('calc-frac')">Дроби</button>
+<button class="stab" data-r="calc-eq" onclick="go('calc-eq')">Уравнения</button>
+<button class="stab" data-r="calc-ipoteka" onclick="go('calc-ipoteka')">Ипотека</button>
+<button class="stab" data-r="calc-cred" onclick="go('calc-cred')">Кредиты и вклады</button>
+<button class="stab" data-r="calc-cal" onclick="go('calc-cal')">🥗 Калории и ИМТ</button>
+
+</div>
+<div class="panel act" id="p-calc-basic">
+<div class="row"><input id="b-in" placeholder="Пример: 2^10 или π*5^2" style="font-size:18px;font-weight:600"><button class="btn" onclick="cBasic()">Посчитать (=)</button></div>
+<div class="tags">
+<button class="tag" onclick="bOp('sqrt')">Корень √x</button>
+<button class="tag" onclick="bOp('sqr')">Квадрат x²</button>
+<button class="tag" onclick="bIn.value+='^'">Степень xʸ (^)</button>
+<button class="tag" onclick="bIn.value+='π'">Число π (3.14)</button>
+<button class="tag" onclick="bIn.value+='('">(</button>
+<button class="tag" onclick="bIn.value+=')'">)</button>
+</div>
+<div class="pad">
+<button class="k cl" onclick="bIn.value=''">C</button><button class="k op" onclick="bIn.value=bIn.value.slice(0,-1)">⌫</button><button class="k op" onclick="bIn.value+='%'">%</button><button class="k op" onclick="bIn.value+='/'">÷</button>
+<button class="k" onclick="bIn.value+='7'">7</button><button class="k" onclick="bIn.value+='8'">8</button><button class="k" onclick="bIn.value+='9'">9</button><button class="k op" onclick="bIn.value+='*'">×</button>
+<button class="k" onclick="bIn.value+='4'">4</button><button class="k" onclick="bIn.value+='5'">5</button><button class="k" onclick="bIn.value+='6'">6</button><button class="k op" onclick="bIn.value+='-'">−</button>
+<button class="k" onclick="bIn.value+='1'">1</button><button class="k" onclick="bIn.value+='2'">2</button><button class="k" onclick="bIn.value+='3'">3</button><button class="k op" onclick="bIn.value+='+'">+</button>
+<button class="k" style="grid-column:span 2" onclick="bIn.value+='0'">0</button><button class="k" onclick="bIn.value+='.'">.</button><button class="btn" onclick="cBasic()">=</button>
+</div>
+<div class="res" id="r-basic">Подсказка: степень вводится через <b>xʸ (^)</b>, например <b>2^10</b> = 1024</div>
+</div>
+<div class="panel" id="p-calc-perc">
+<div class="row">
+<div class="fld"><label>Что нужно посчитать</label><select id="pm"><option value="of">Найти % от числа</option><option value="add">Прибавить % к числу</option><option value="sub">Вычесть % (скидка)</option><option value="npd4">Налог самозанятого 4%</option><option value="npd6">Налог самозанятого 6%</option></select></div>
+<div class="fld"><label>Размер процента (%)</label><input type="number" id="pv" value="15"></div>
+<div class="fld"><label>Исходная сумма / число</label><input type="number" id="pn" value="10000"></div>
+</div><button class="btn" onclick="cPerc()">Рассчитать</button><div class="res" id="r-perc">Введите данные и нажмите «Рассчитать»</div>
+</div>
+<div class="panel" id="p-calc-frac">
+<div class="fwrap">
+<div class="fbox"><input type="number" id="fn1" value="1"><div class="fline"></div><input type="number" id="fd1" value="2"></div>
+<select id="fop" style="width:65px;font-size:18px;text-align:center"><option value="+">+</option><option value="-">−</option><option value="*">×</option><option value="/">÷</option></select>
+<div class="fbox"><input type="number" id="fn2" value="1"><div class="fline"></div><input type="number" id="fd2" value="3"></div>
+<button class="btn" onclick="cFrac()">Посчитать дробь</button>
+</div><div class="res" id="r-frac">Числитель сверху, знаменатель снизу</div>
+</div>
+<div class="panel" id="p-calc-eq">
+<p style="margin-bottom:12px;font-size:14px;color:var(--m)">Уравнение вида: <b>ax² + bx + c = 0</b> (если линейное, оставьте <b>a = 0</b>)</p>
+<div class="row">
+<div class="fld"><label>Коэффициент a (перед x²)</label><input type="number" id="ea" value="1"></div>
+<div class="fld"><label>Коэффициент b (перед x)</label><input type="number" id="eb" value="-5"></div>
+<div class="fld"><label>Свободный член c</label><input type="number" id="ec" value="6"></div>
+</div><button class="btn" onclick="cEq()">Решить уравнение</button><div class="res" id="r-eq">Введите коэффициенты и нажмите «Решить»</div>
+</div>
+<div class="panel" id="p-calc-ipoteka">
+<div class="row">
+<div class="fld"><label>Стоимость недвижимости (₽)</label><input type="number" id="ip-price" value="6000000"></div>
+<div class="fld"><label>Первоначальный взнос (₽)</label><input type="number" id="ip-down" value="1500000"></div>
+<div class="fld"><label>Срок ипотеки (лет)</label><input type="number" id="ip-years" value="20"></div>
+<div class="fld"><label>Ставка по ипотеке (% годовых)</label><input type="number" id="ip-rate" value="16.5" step="0.1"></div>
+</div><button class="btn" onclick="cIpoteka()">Рассчитать ипотеку</button><div class="res" id="r-ipoteka">Укажите стоимость жилья и первоначальный взнос</div>
+</div>
+<div class="panel" id="p-calc-cred">
+<div class="row">
+<div class="fld"><label>Тип расчета</label><select id="fm"><option value="cred">Потребительский кредит</option><option value="dep">Банковский вклад</option></select></div>
+<div class="fld"><label>Сумма (₽)</label><input type="number" id="cs" value="500000"></div>
+<div class="fld"><label>Срок (в месяцах)</label><input type="number" id="cm" value="24"></div>
+<div class="fld"><label>Процентная ставка (% годовых)</label><input type="number" id="cr" value="22" step="0.1"></div>
+</div><button class="btn" onclick="cCred()">Рассчитать</button><div class="res" id="r-cred">Введите сумму, срок в месяцах и ставку</div>
+</div>
+
+<div class="panel" id="p-calc-cal">
+
+  <h3 style="margin-top:0;">🥗 Калькулятор калорий, БЖУ и ИМТ</h3>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px;">
+    <select id="c-sex" onchange="calcCal()" style="padding:10px;border-radius:10px;border:1px solid #cbd5e1;">
+      <option value="m">Мужчина</option>
+      <option value="f">Женщина</option>
+    </select>
+    <input type="number" id="c-age" value="30" min="18" max="99" placeholder="Возраст, лет" oninput="calcCal()" style="padding:10px;border-radius:10px;border:1px solid #cbd5e1;">
+    <input type="number" id="c-h" value="175" min="120" max="230" placeholder="Рост, см" oninput="calcCal()" style="padding:10px;border-radius:10px;border:1px solid #cbd5e1;">
+    <input type="number" id="c-w" value="75" min="35" max="250" placeholder="Вес, кг" oninput="calcCal()" style="padding:10px;border-radius:10px;border:1px solid #cbd5e1;">
+    <select id="c-act" onchange="calcCal()" style="padding:10px;border-radius:10px;border:1px solid #cbd5e1;">
+      <option value="1.2">Сидячий образ жизни</option>
+      <option value="1.375" selected>Лёгкая активность (1–3 трен.)</option>
+      <option value="1.55">Средняя (3–5 трен.)</option>
+      <option value="1.725">Высокая (6–7 трен.)</option>
+    </select>
+    <select id="c-goal" onchange="calcCal()" style="padding:10px;border-radius:10px;border:1px solid #cbd5e1;">
+      <option value="0.85">Похудение (-15%)</option>
+      <option value="1" selected>Поддержание веса</option>
+      <option value="1.15">Набор массы (+15%)</option>
+    </select>
+  </div>
+  <div id="c-res" style="padding:14px;border-radius:12px;background:#f1f5f9;margin-bottom:10px;font-weight:600;"></div>
+  <div id="c-tip" style="padding:12px;border-radius:10px;background:#ecfdf5;color:#065f46;font-size:14px;"></div>
+</div>
+</div>
+<div id="sec-items" style="display:none">
+
+<div class="panel act">
+<div class="fld" style="margin-bottom:8px"><label>Что ищем или рассчитываем?</label><input id="sq" placeholder="Например: пк до 65000, смартфон, ламинат 20 м2, телевизор, диван..." oninput="sRun()" style="border:2px solid var(--p)"></div>
+<div class="tags">
+<button class="tag" onclick="setQ('пк до 65000')">ПК до 65 000 ₽</button>
+<button class="tag" onclick="setQ('смартфон')">Смартфоны</button>
+<button class="tag" onclick="setQ('ноутбук')">Ноутбуки</button>
+<button class="tag" onclick="setQ('ламинат 20 м2')">Ламинат на 20 м²</button>
+<button class="tag" onclick="setQ('пылесос')">Пылесосы</button>
+<button class="tag" onclick="setQ('стиральная')">Стиральные машины</button>
+<button class="tag" onclick="setQ('диван')">Мебель</button>
+</div>
+<div class="row" style="background:#f8fafc;padding:12px;border-radius:10px;border:1px solid var(--b)">
+<div class="fld"><label>Категория товаров</label><select id="fcat" onchange="sRun()"><option value="all">Все категории</option><option value="tech">Техника и ПК (DNS / Маркет / Ozon)</option><option value="home">Бытовая техника (DNS / Маркет / Ozon)</option><option value="stroy">Стройка и инструмент</option><option value="mebel">Мебель и интерьер</option><option value="auto">Автотовары</option></select></div>
+<div class="fld"><label>Максимальный бюджет: <b id="bval">200 000 ₽</b></label><input type="range" id="fbud" min="2000" max="200000" step="1000" value="200000" oninput="sRun()"></div>
+<div class="fld"><label>Сортировка списка</label><select id="fsort" onchange="sRun()"><option value="rat">По отзывам (лучшие)</option><option value="chp">Сначала дешевле</option><option value="exp">Сначала дороже</option></select></div><div class="smart-box">
+  <h3 style="margin:0 0 6px;font-size:18px">🎯 Умный подбор по бюджету и лучшим отзывам</h3>
+  <p style="margin:0 0 14px;font-size:13px;color:var(--m)">Введите товар и бюджет — откроем подборку сразу в 4 магазинах с фильтром по высокому рейтингу и лучшим отзывам</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">
+    <input type="text" id="sm-q" placeholder="Что ищем? (например: игровая мышь)"  style="padding:10px 12px;border-radius:10px;border:1px solid var(--b);background:var(--c);color:var(--t);font-size:14px">
+    <input type="number" id="sm-p" placeholder="Максимальный бюджет, ₽"  style="padding:10px 12px;border-radius:10px;border:1px solid var(--b);background:var(--c);color:var(--t);font-size:14px">
+  </div>
+  <div class="smart-grid">
+ <a id="b-wb" class="scard scard-wb" href="#" onclick="return goShop('wb')">
+  <small>Wildberries</small>
+  <span id="t-wb">Введите товар и бюджет выше</span>
+</a>
+<a id="b-oz" class="scard scard-ozon" href="#" onclick="return goShop('oz')">
+  <small>Ozon</small>
+  <span id="t-oz">Введите товар и бюджет выше</span>
+</a>
+<a id="b-dn" class="scard scard-dns" href="#" onclick="return goShop('dn')">
+  <small>DNS</small>
+  <span id="t-dn">Введите товар и бюджет выше</span>
+</a>
+<a id="b-ym" class="scard scard-ym" href="#" onclick="return goShop('ym')">
+  <small>Яндекс Маркет</small>
+  <span id="t-ym">Введите товар и бюджет выше</span>
+</a>
+
+
+
+
+  </div>
+  <div class="honest-note">ℹ️ Калькуляторы и подбор бесплатны. При переходе и заказе по нашим кнопкам цена для вас не меняется, а магазин начисляет нам небольшой бонус на развитие проекта.</div>
+</div>
+<h3 style="grid-column:1/-1;margin:18px 0 4px;font-size:18px">⭐ Витрина проверенных товаров</h3>
+<div class="shop-note" style="grid-column:1/-1"><span style="font-size:16px">ℹ️</span><div><b style="color:var(--t)">Обратите внимание:</b> цены и наличие товаров указаны справочно (могут быть приведены как с учетом акций и карт магазинов, так и без них) и могут отличаться на сайте продавца. Оценки и отзывы носят ознакомительный характер и со временем обновляются.</div></div>
+</div>
+<div id="shelp" style="color:var(--p);font-weight:600;font-size:14px"></div>
+<div class="grid" id="slist"></div>
+</div></div>
+<div style="margin-top:20px;background:#fff;padding:16px;border-radius:12px;border:1px solid var(--b)"><b>🕒 История расчетов:</b><div id="hist" style="font-size:14px;color:var(--m);margin-top:6px">Пока пусто</div></div>
+<section class="seo-sec">
+<h2>Полезный справочник: как правильно считать и подбирать товары</h2>
+<div class="seo-grid">
+<div class="seo-card"><h3>Подбор игрового и рабочего ПК по бюджету</h3><p>При выборе компьютера до 60–75 тыс. рублей главный упор стоит делать на связку современного 6-ядерного процессора (Ryzen 5 или Core i5) и видеокарты с 8 ГБ видеопамяти. Для таких сборок оптимален блок питания от 550–650 Вт с сертификатом 80+ Bronze. Наш подборщик сравнивает актуальные предложения в DNS, Яндекс Маркете и Ozon.</p></div>
+<div class="seo-card"><h3>Расчет ламината на комнату с учетом запаса</h3><p>Чтобы узнать точное количество упаковок ламината, умножьте длину комнаты на ширину и добавьте 7% запаса на подрезку при прямой укладке (или 10–12% при диагональной). Разделите полученную площадь на метраж одной пачки и округлите в большую сторону до целого числа.</p></div>
+<div class="seo-card"><h3>Расчет ипотеки, кредитов и налогов самозанятого</h3><p>Аннуитетный ежемесячный платеж по ипотеке и кредиту зависит от суммы долга, срока и годовой процентной ставки. Самозанятые граждане платят налог по ставке 4% при поступлении денег от физических лиц и 6% при расчетах с ИП и организациями.</p></div>
+<div class="seo-card"><h3>Дроби, степени и квадратные уравнения</h3><p>Онлайн-калькулятор автоматически сокращает обыкновенные дроби через наибольший общий делитель, возводит числа в любую степень (через символ ^), использует точное число Пи (π) и находит корни квадратного уравнения ax² + bx + c = 0 через дискриминант.</p></div>
+</div>
+</section>
+</div>
+<script>
+const bIn=document.getElementById('b-in');
+
+const db=Array(
+{t:'Компьютерный стол Лофт 120х60х75 см (ЛДСП, металлокаркас)',c:'home',p:9392,r:4.9,d:'120х60х75 см, столешница ЛДСП 16 мм, металлическое подстолье',ym:'https://market.yandex.ru/card/kompyuternyy-stol-plank-loft/103694604025?do-waremd5=GSjvsfTzJ0q9yTVXJOCmOw&cpc=N_pFY4OHncDLhT-uhbYjZ8LwvTUBYfH1gRBjalw5U9b9C_gLNUTLPJlgnzjrdqmp8Q2ghSzUdTG9ZW0_iGi-5tzGRoaCAkiyT0scLBDneV0CbsBf6uRlG3JIAj_aN_MP0QhtcvVLmeHhjEvYnZeJTjvMTPPkN8FEggJm8ZmMf1AtGW99PNvkZSDkP3n8ubZ9VSxOpof9SX55EsRSyhZpV-WN9w9DNNghj8QVGOrZWgrguaDwWkOFDvEJIELfVzFOO0iDsmodOG0l7hyMPSU_8Xg8wqSp-O--Prx8Z-s2m5sEmILrr6hRMPbqkn1HFV24Fua2qFxuX0cAbWJLq5-8EJVZ2JPnuGHAX2eobH9ojoLKqTR8CyQg6wSxjsaROSkD8wrBX9g4zbYkQU6iB0WVuoe94vIhbOppOgcVNTFwqi-hhYj4qpG6lTdC0hl_uR79w4DPi8zNvCBXXy1DTmQzxZyaMmXhxbXUWVZQ2DlYf-KijsSkAryCblDStzVITejLJcsp8zW9l25WVn6sA6A3nCJhwxR1MNtSGqtB6EpTSZ_Gp5D9t3n5en407rfZqDU99b-UM0Gl6ZxWleKuF_t33AVOMoVfAGsQ&nid=62118923&ogV=411'},
+{t:"Прямой диван-кровать Атланта (Еврокнижка, рогожка)",c:"home",p:24690,r:4.6,d:"220x100x90 см, спальное место 190x140 см, ящик для белья",ym:"https://market.yandex.ru/card/pryamoy-divan-krovat-s-yashchikom-dlya-khraneniya-atlanta-20-npb-yevroknizhka-rogozhka-malmo-shokolad-235kh105kh87-sm/103771297128",ozon:"https://www.ozon.ru/product/ami-mebel-divan-raskladnoy-pryamoy-dvuhspalnyy-v-gostinuyu-divan-krovat-loft-evroknizhka-668250281/"},
+{t:"Прямой диван-кровать Атланта (Еврокнижка, рогожка)",c:"home",p:24690,r:4.6,d:"220x100x90 см, спальное место 190x140 см, ящик для белья",ym:"https://market.yandex.ru/card/pryamoy-divan-krovat-s-yashchikom-dlya-khraneniya-atlanta-20-npb-yevroknizhka-rogozhka-malmo-shokolad-235kh105kh87-sm/103771297128",ozon:"https://www.ozon.ru/product/ami-mebel-divan-raskladnoy-pryamoy-dvuhspalnyy-v-gostinuyu-divan-krovat-loft-evroknizhka-668250281/"},
+{t:"Ламинат KREAFORTA Дуб Неглинка 33 класс (10 мм)",c:"stroy",p:1067,m2:1,pk:1.74,r:4.5,d:"Цена за 1 м² (пачка 1.74 м² — 1 857 ₽). Толщина 10 мм, фаска 4V, для теплого пола",q:"Ламинат KREAFORTA Дуб Неглинка",lemana:"https://lemanapro.ru"},
+{t:"Ламинат KASTAMONU Lauretta 32 класс (8 мм, Бриз)",c:"stroy",p:1036,m2:1,pk:1.875,r:4.8,d:"Цена за 1 м² (пачка 1.875 м² — 2 208 ₽). Влагостойкий, фаска 4V, замок Uniclic",q:"Ламинат KASTAMONU Lauretta 32 класс",stroy:"https://stroylandiya.ru"},
+{t:"Ударная дрель-шуруповёрт DCA ADJZ1202i (2 АКБ + набор)",c:"stroy",p:28720,r:5.0,d:"12 В, 2 аккумулятора 2.0 А·ч, 35 Нм, большой кейс с оснасткой и инструментами",q:"Дрель шуруповерт DCA ADJZ1202i",vi:"https://www.vseinstrumenti.ru/product/akkumulyatornaya-drel-shurupovert-dca-adjz1202i-type-ts-18691074/#searchQuery=Ударная+дрель-шуруповёрт+DCA+ADJZ1202i+(2+АКБ+++набор)&searchType=srp"},
+{t:"Робот-пылесос Dreame F10 Plus (со станцией)",c:"home",p:23900,r:4.68,d:"Сухая и влажная уборка, точное построение карты помещения, бак 0.4 л",q:"Робот пылесос Dreame F10 Plus",dns:"https://www.dns-shop.ru/product/0c0c37f1088cd9cb/robot-pylesos-dreame-f10-plus-belyj/",ozon:"https://ozon.ru/t/7ENe2S9",ym:"https://market.yandex.ru/cc/BhK3dJ"},
+{t:"Стиральная машина LG F1296NDS1 (прямой привод)",c:"home",p:36900,r:4.8,d:"Узкий корпус, инверторный прямой привод, функция обработки паром",q:"Стиральная машина LG F1296NDS1",dns:"https://www.dns-shop.ru/product/75b9402e0c273332/stiralnaa-masina-lg-f1296nds1-belyj/",ozon:"https://ozon.ru/t/QGfCm9V",ym:"https://market.yandex.ru/cc/BhK5a5"},
+{t:"Аэрогриль Xiaomi Smart Air Fryer 6.5L",c:"home",p:10900,r:4.9,d:"Большой объем 6.5 л, управление со смартфона, приготовление без масла",q:"Аэрогриль Xiaomi Smart Air Fryer 6.5L",dns:"https://www.dns-shop.ru/product/e805cb8451f9ed20/aerogril-xiaomi-mi-smart-air-fryer-65l-eu-cernyj/",ozon:"https://ozon.ru/t/d1iumpJ",ym:"https://market.yandex.ru/cc/BhK7A4"},
+{t:"Смартфон Samsung Galaxy A57 / A56 (8/256 ГБ)",c:"tech",p:34999,r:4.87,d:"Экран 6.7 Super AMOLED 120 Гц, 8/256 ГБ, камера 50+12+5 Мп, 5000 мА·ч",q:"Смартфон Samsung Galaxy A57 256GB",dns:"https://www.dns-shop.ru/product/0d69ccbe1c56d9cb/67-smartfon-samsung-galaxy-a57-256-gb-sinij/",ozon:"https://ozon.ru/t/loW4Ect",ym:"https://market.yandex.ru/cc/BhJuwD"},
+{t:"Смартфон POCO X8 Pro / Pro Max (12/512 ГБ)",c:"tech",p:44999,r:4.9,d:"AMOLED 120 Гц, 12 ГБ ОЗУ, 512 ГБ ПЗУ, камера 50 Мп, мощный процессор",q:"Смартфон POCO X8 Pro 512GB",dns:"https://www.dns-shop.ru/product/6adbd09b07afd21a/683-smartfon-poco-x8-pro-max-512-gb-cernyj/",ozon:"https://ozon.ru/t/69QDGTB",ym:"https://market.yandex.ru/cc/BhJxBh"},
+{t:"Смартфон Apple iPhone 15 (128 ГБ, Black)",c:"tech",p:56800,r:4.9,d:"Экран 6.1 Super Retina XDR, процессор Apple A16 Bionic, камера 48+12 Мп, IP68",q:"Смартфон Apple iPhone 15 128GB",dns:"https://www.dns-shop.ru/product/00eb38374882ed20/61-smartfon-apple-iphone-15-128-gb-cernyj/",ozon:"https://ozon.ru/t/hWEnF8G",ym:"https://market.yandex.ru/cc/BhJyck"},
+{t:"Игровой монитор Xiaomi G24i 2026 (23.8 IPS / 180 Гц)",c:"tech",p:12999,r:4.8,d:"Full HD (1920x1080), Fast IPS, частота 180 Гц, отклик 1 мс, HDR",q:"Монитор Xiaomi G24i",dns:"https://www.dns-shop.ru/product/94536f7163a9d582/238-monitor-xiaomi-g24i-2026-cernyj/",ozon:"https://ozon.ru/t/371MeUs",ym:"https://market.yandex.ru/cc/BhJn6a"},
+{t:"Игровой монитор MSI G255F (24.5 Rapid IPS / 180 Гц)",c:"tech",p:15499,r:4.9,d:"Full HD (1920x1080), Rapid IPS, частота 180 Гц, отклик 1 мс, Adaptive-Sync",q:"Монитор MSI G255F",dns:"https://www.dns-shop.ru/product/549e80b0b5e6ed20/245-monitor-msi-g255f-cernyj/",ozon:"https://ozon.ru/t/p8OAX97",ym:"https://market.yandex.ru/cc/BhJosX"},
+{t:"Ноутбук ASUS Vivobook 18 (Ryzen 7 260 / 16 ГБ / 512 ГБ)",c:"tech",p:74999,r:4.83,d:"Экран 18 IPS (1920x1200), 8 ядер Ryzen 7, SSD 512 ГБ, АКБ 70 Вт·ч",q:"Ноутбук ASUS Vivobook 18 M1807HA",dns:"https://www.dns-shop.ru/product/126a4f6e4ab9d582/18-noutbuk-asus-vivobook-18-m1807ha-s8152-sinij/",ozon:"https://ozon.ru/t/p8OAw9S",ym:"https://market.yandex.ru/cc/BhJb3N"},
+{t:"Ноутбук HONOR MagicBook X16 (Core i5-13420H / 16 ГБ / 512 ГБ)",c:"tech",p:54999,r:4.82,d:"Металлический корпус, 16 IPS, 16 ГБ ОЗУ, SSD 512 ГБ, Win 11 Home",q:"Ноутбук HONOR MagicBook X16",dns:"https://www.dns-shop.ru/product/caa518a7b05ed9cb/16-noutbuk-honor-magicbook-x16-2025-seryj/",ozon:"https://ozon.ru/t/vFYdyVF",ym:"https://market.yandex.ru/cc/BhJe24"},
+{t:"Игровой ноутбук MSI Katana 17 (Core i5-13420H / RTX 4050 6 ГБ)",c:"tech",p:100123,r:5.0,d:"Экран 17.3 IPS 144 Гц, 16 ГБ DDR5, SSD 512 ГБ, GeForce RTX 4050 6 ГБ",q:"Ноутбук MSI Katana 17 RTX 4050",dns:"https://www.dns-shop.ru/product/22fa48a1aa5dd582/173-noutbuk-msi-katana-17-b13vek-1624xruy-cernyj/",ozon:"https://ozon.ru/t/azUIiVP",ym:"https://market.yandex.ru/cc/BhJgAt"},
+{t:"Игровой ноутбук ASUS TUF Gaming A18 (Ryzen 7 / RTX 5050 8 ГБ)",c:"tech",p:114999,r:4.82,d:"Экран 18 IPS, Ryzen 7 260, 16 ГБ ОЗУ, SSD 512 ГБ, GeForce RTX 5050 8 ГБ",q:"Ноутбук ASUS TUF Gaming FA808UH",dns:"https://www.dns-shop.ru/product/cf926ba4acf2d21a/18-noutbuk-asus-tuf-gaming-fa808uh-s8089-seryj/",ozon:"https://ozon.ru/t/8LuYSGt",ym:"https://market.yandex.ru/cc/BhJk8n"},
+{t:"ПК ARDOR GAMING NEO M243 (Ryzen 5 7500F / RTX 5050)",c:"tech",p:140000,r:4.83,d:"Ryzen 5 7500F, 32 ГБ DDR5, SSD 1 ТБ, GeForce RTX 5050 8 ГБ",q:"ПК ARDOR GAMING NEO M243",dns:"https://www.dns-shop.ru/product/e349bd74c996d582/pk-ardor-gaming-neo-m243/"},
+{t:"Игровой ПК Роскомп (Ryzen 5 7500F / RTX 5060)",c:"tech",p:145688,r:4.9,d:"Ryzen 5 7500F, 16 ГБ ОЗУ, SSD 1 ТБ, RTX 5060, белый корпус",q:"Игровой ПК Ryzen 5 7500F RTX 5060",ozon:"https://ozon.ru/t/sZbQKzW"},
+{t:"Игровой ПК Кот Комп K1 (Ryzen 5 5500 / RTX 4060 8 ГБ)",c:"tech",p:135912,r:5.0,d:"Ryzen 5 5500, 32 ГБ DDR4, SSD 1 ТБ, RTX 4060 8 ГБ, БП 650 Вт",q:"Игровой компьютер Ryzen 5 5500 RTX 4060",ym:"https://market.yandex.ru/cc/BhJB29"},
+{t:"Мини-ПК CHUWI UBox (Ryzen 5 6600H / 16 ГБ LPDDR5)",c:"tech",p:50000,r:4.72,d:"Компактный 6-ядерный мини-ПК, 16 ГБ LPDDR5, SSD 512 ГБ, Win 11 Pro",q:"Мини ПК CHUWI UBox",dns:"https://www.dns-shop.ru/product/1032684d843fd582/mini-pk-chuwi-ubox-1746526/"},
+{t:"Beelink Мини-ПК Beelink Мини ПК SER5 PRO",c:"tech",p:70000,r:4.9,d:"AMD Ryzen 5 5625U, RAM 16 ГБ, SSD 480 ГБ, AMD Radeon Graphics, Windows",q:"Игровой системный блок",ozon:"https://ozon.ru/t/QGftmj1"},
+{t:"Мини ПК Beelink SER5 MAX",c:"tech",p:55000,r:4.8,d:"AMD Ryzen 5 5500U, 16Gb DDR4, SSD 500Gb, Windows 11 Pro",q:"Игровой системный блок",ym:"https://market.yandex.ru/cc/BhJCxg"},
+{t:"ПК ARDOR GAMING NEO M305 (Ryzen 5 5600 / RTX 3050)",c:"tech",p:79999,r:5.0,d:"6 ядер, 16 ГБ DDR4, SSD 1 ТБ, RTX 3050 8 ГБ, БП 500 Вт",q:"ПК ARDOR GAMING NEO M305",dns:"https://www.dns-shop.ru/product/6ebac42d5271d9cb/pk-ardor-gaming-neo-m305/"},
+{t:"Игровой ПК SVG Tech (Ryzen 5 5600G / 16 ГБ)",c:"tech",p:55000,r:4.5,d:"6 ядер, 16 ГБ DDR4, SSD 512 ГБ, БП 700 Вт, Windows 11 Pro",q:"Игровой компьютер AMD Ryzen 5 5600G",ym:"https://market.yandex.ru/cc/BhHz79"},
+{t:"Системный блок О Ксеон (Ryzen 5 5600 / RX 6600 8 ГБ)",c:"tech",p:81012,r:4.9,d:"16 ГБ ОЗУ, SSD 512 ГБ, Radeon RX 6600 8 ГБ, Windows 11 Home",q:"Системный блок Ryzen 5 5600 RX 6600",ozon:"https://ozon.ru/t/jwoMWJB"},
+{t:"ПК Teclast G03 (Core i5-12400F / RTX 3050 6 ГБ)",c:"tech",p:115000,r:4.75,d:"6 ядер, 32 ГБ DDR4, SSD 1 ТБ, RTX 3050 6 ГБ, Windows 11 Pro",q:"ПК Teclast G03",dns:"https://www.dns-shop.ru/product/124e7326bb304a4b/pk-teclast-g03-1747117/"},
+{t:"Игровой ПК TopComputer MG (Ryzen 5 8400F / RTX 3050)",c:"tech",p:90000,r:4.7,d:"Ryzen 5 8400F, 16 ГБ ОЗУ, SSD 512 ГБ, RTX 3050 6 ГБ, Win 11 Pro",q:"TopComputer Системный блок MG",ozon:"https://ozon.ru/t/wfIBc3q"},
+{t:"Игровой ПК Роскомп (Core i5-12400F / RTX 5060 8 ГБ)",c:"tech",p:140000,r:4.7,d:"Core i5-12400F, 16 ГБ DDR4, SSD 1 ТБ, RTX 5060 8 ГБ, белый корпус",q:"Системный блок i5 12400F RTX 5060",ym:"https://market.yandex.ru/cc/BhJ5xa"},
+{t:"Сборка ПК: Ryzen 5 5600 + RX 6600 8 ГБ",c:"tech",p:90000,r:4.9,d:"16 ГБ ОЗУ, SSD 512 ГБ. CS2 ~220 FPS, Rust ~75 FPS",q:"Игровой ПК Ryzen 5 5600 RX 6600",dns:"https://www.dns-shop.ru/product/408fa9776eaad9cb/pk-ardor-gaming-neo-m317/",ozon:"https://www.ozon.ru/product/yukoms-sistemnyy-blok-igrovoy-kompyuter-amd-ryzen-5-5600-ram-16-gb-ssd-512-gb-amd-radeon-rx-6600-1307915932/?sh=O-aaROeyfA",ym:"https://market.yandex.ru/card/igrovoy-kompyuter-amd-ryzen-5-5600--rx-6600-8gb--32gb-ddr4--ssd-1tb--sl190/232796730452951040?do-waremd5=GomV_96aEBYjDd4kei8P2w&clid=1651"},
+{t:"Сборка ПК: Core i5-12400F + RTX 4060 8 ГБ",c:"tech",p:100000,r:4.9,d:"16 ГБ ОЗУ, SSD 1 ТБ. Cyberpunk 2077 на высоких ~85 FPS",q:"Игровой ПК i5 12400F RTX 4060",dns:"https://www.dns-shop.ru/product/16216bac45699a15/pk-osio-cyberline-s59i-003b/",ozon:"https://ozon.ru/t/7EAAp39",ym:"https://market.yandex.ru/cc/Bj6ppy"},
+{t:"Сборка ПК: Ryzen 5 7500F + RTX 4070 12 ГБ",c:"tech",p:200000,r:4.9,d:"32 ГБ DDR5, SSD 1 ТБ. Любые игры в 2K на ультра",q:"Игровой ПК Ryzen 5 7500F RTX 4070",dns:"https://www.dns-shop.ru/product/75f8d1f0ee70d9cb/pk-ardor-gaming-rage-h378/",ozon:"https://ozon.ru/t/jwGGOFQ",ym:"https://market.yandex.ru/cc/Bj6yxt"},
+{t:"Ноутбук ASUS VivoBook 15 (Ryzen 5 / 16 ГБ)",c:"tech",p:46900,r:4.8,d:"15.6 Full HD IPS, SSD 512 ГБ — для учебы и работы",q:"Ноутбук ASUS VivoBook 15 Ryzen 5 16GB",dns:"https://www.dns-shop.ru/product/edc3fbab38c40816/156-noutbuk-asus-vivobook-go-e1504fa-bq2834-cernyj/",ozon:"https://ozon.ru/t/lofHnOF"},
+{t:"Игровой ноутбук MSI Thin 15 (i5 / RTX 4050)",c:"tech",p:78900,r:4.8,d:"15.6 144 Гц, 16 ГБ ОЗУ, SSD 512 ГБ",q:"Ноутбук MSI Thin 15 RTX 4050",ozon:"https://ozon.ru/t/37WTn5o"},
+{t:"Смартфон Samsung Galaxy A55 5G (8/256 ГБ)",c:"tech",p:34900,r:4.9,d:"Экран AMOLED 120 Гц, влагозащита IP67",q:"Смартфон Samsung Galaxy A55 256GB",ozon:"https://ozon.ru/t/rhoaxqr",ym:"https://market.yandex.ru/cc/BjQtfa"},
+{t:"Смартфон POCO X6 Pro (12/512 ГБ)",c:"tech",p:31500,r:4.9,d:"Dimensity 8300-Ultra, быстрая зарядка 67 Вт",q:"Смартфон POCO X6 Pro 512GB",ozon:"https://ozon.ru/t/OuecfiA",ym:"https://market.yandex.ru/cc/BjR2hd"},
+{t:"Монитор Xiaomi Redmi G24 (165 Гц)",c:"tech",p:11900,r:4.8,d:"23.8 дюйма, Full HD, 165 Гц, отклик 1 мс",q:"Монитор Xiaomi G24 165 Гц",ozon:"https://ozon.ru/t/sZprVe8",ym:"https://market.yandex.ru/cc/BjRVvb"},
+{t:"Телевизор TCL 55C655 QLED 4K (55 дюймов)",c:"tech",p:44900,r:4.8,d:"QLED матрица, Google TV, HDR10+ и Dolby Vision",q:"Телевизор TCL 55C655",ozon:"https://ozon.ru/t/cxVkFYk",ym:"https://market.yandex.ru/cc/BjRQkk"},
+{t:"Стиральная машина LG F2V5GS0W (8.5 кг)",c:"home",p:39900,r:4.9,d:"Прямой привод, функция пара, узкая (47 см)",q:"Стиральная машина LG F2V5GS0W",dns:"https://www.dns-shop.ru/product/23ed9dc97f49ed20/stiralnaa-masina-lg-f2v3gs6w-belyj/",ozon:"https://ozon.ru/t/CR9VbuB",ym:"https://market.yandex.ru/cc/BjRqME"},
+{t:"Холодильник Haier C2F636CWMV (No Frost)",c:"home",p:52900,r:4.8,d:"Высота 190 см, полный No Frost, зона свежести",q:"Холодильник Haier C2F636CWMV"},
+{t:"Робот-пылесос Dreame D9 Max (4000 Па)",c:"home",p:21500,r:4.9,d:"Лидар, сухая и влажная уборка, против шерсти",q:"Робот пылесос Dreame D9 Max"},
+{t:"Вертикальный пылесос Xiaomi G10 Plus",c:"home",p:18900,r:4.8,d:"150 аВт, до 65 минут работы, насадка для пола",q:"Пылесос Xiaomi G10 Plus"},
+{t:"Аэрогриль Xiaomi Smart Air Fryer 4.5L",c:"home",p:7800,r:4.9,d:"4.5 л, управление со смартфона, без масла",q:"Аэрогриль Xiaomi Smart Air Fryer"},
+{t:"Диван-кровать Сканди Еврокнижка (195 см)",c:"mebel",p:24900,r:4.7,d:"Спальное место 140х195 см, велюр, ящик",q:"Диван еврокнижка 195 см велюр"},
+{t:"Компьютерный стол Лофт 140х60 см",c:"mebel",p:7900,r:4.8,d:"Металлокаркас, столешница Дуб Вотан",q:"Компьютерный стол лофт 140х60"},
+{t:"Офисное кресло Бюрократ CH-999ASX",c:"mebel",p:9400,r:4.7,d:"Сетчатая спинка, механизм качания, до 120 кг",q:"Кресло офисное Бюрократ сетка"},
+{t:"Зимние шины Nordman 7 (205/55 R16)",c:"auto",p:6200,r:4.8,d:"Шипованные, цена за 1 шт.",q:"Шины Nordman 7 205 55 R16"},
+{t:"Видеорегистратор 70mai A500S Pro Plus+",c:"auto",p:8400,r:4.9,d:"2.7K, GPS, датчик удара и Wi-Fi",q:"Видеорегистратор 70mai A500S"}
+,
+{t:'Зимние шины Cordiant 205/55 R16 94T (Snow Cross 2 / Winter Drive 2)',c:'auto',p:6496,r:4.8,d:'Зимние шины 205/55 R16 для легковых авто, индекс нагрузки 94 (до 670 кг), скорость T (до 190 км/ч).',dns:'#no-link',ozon:'https://ozon.ru'},
+{t:'Видеорегистратор 70mai Dash Cam M310 / M200',c:'auto',p:5490,r:4.8,d:'Автомобильный видеорегистратор с углом обзора 130°, ночной съемкой, G-сенсором и управлением по Wi-Fi через приложение.',dns:'#no-link',ozon:'https://ozon.ru'}
+);
+let hArr=Array();function addH(s){hArr.unshift(s);hArr=hArr.slice(0,8);document.getElementById('hist').innerHTML=hArr.join('<br>');}
+function go(r){location.hash=r;const it=r.startsWith('items');document.getElementById('m-calc').className=it?'mtab':'mtab act';document.getElementById('m-items').className=it?'mtab act':'mtab';document.getElementById('sec-calc').style.display=it?'none':'block';document.getElementById('sec-items').style.display=it?'block':'none';if(!it){document.querySelectorAll('.stab').forEach(b=>b.className=b.dataset.r==r?'stab act':'stab');document.querySelectorAll('#sec-calc .panel').forEach(p=>p.className='panel');const el=document.getElementById('p-'+r);if(el)el.className='panel act';}else sRun();}
+function cBasic(){try{const raw=bIn.value,v=raw.replace(/%/g,'/100').replace(/\^/g,'**').replace(/π/g,Math.PI.toString()),res=eval(v);document.getElementById('r-basic').innerHTML='Ответ: <b>'+Number(res.toFixed(6))+'</b>';addH(raw+' = '+Number(res.toFixed(6)));}catch(e){document.getElementById('r-basic').innerText='Ошибка в примере';}}
+function bOp(t){const v=parseFloat(bIn.value.replace(/π/g,Math.PI));if(isNaN(v))return;const r=t=='sqrt'?Math.sqrt(v):v*v;document.getElementById('r-basic').innerHTML='Ответ: <b>'+Number(r.toFixed(4))+'</b>';addH((t=='sqrt'?'√':'x² ')+v+' = '+Number(r.toFixed(4)));}
+function cPerc(){const m=document.getElementById('pm').value,p=+document.getElementById('pv').value,n=+document.getElementById('pn').value;let t='';if(m=='of')t=p+'% от '+n+' = <b>'+(n*p/100)+'</b>';if(m=='add')t=n+' + '+p+'% = <b>'+(n+n*p/100)+'</b>';if(m=='sub')t=n+' - '+p+'% = <b>'+(n-n*p/100)+'</b>';if(m=='npd4')t='Налог 4%: <b>'+(n*0.04)+' ₽</b>, на руки: <b>'+(n*0.96)+' ₽</b>';if(m=='npd6')t='Налог 6%: <b>'+(n*0.06)+' ₽</b>, на руки: <b>'+(n*0.94)+' ₽</b>';document.getElementById('r-perc').innerHTML=t;addH(t.replace(/<[^>]*>/g,''));}
+function gcd(a,b){return b?gcd(b,a%b):Math.abs(a);}
+function cFrac(){const n1=+document.getElementById('fn1').value,d1=+document.getElementById('fd1').value,n2=+document.getElementById('fn2').value,d2=+document.getElementById('fd2').value,op=document.getElementById('fop').value;if(!d1||!d2||(op=='/'&&!n2)){document.getElementById('r-frac').innerText='Ошибка: деление на 0';return;}let rn=op=='+'?n1*d2+n2*d1:op=='-'?n1*d2-n2*d1:op=='*'?n1*n2:n1*d2,rd=op=='/'?d1*n2:d1*d2,g=gcd(rn,rd);rn/=g;rd/=g;const t='Ответ: <b>'+rn+'/'+rd+'</b> (десятичная: '+Number((rn/rd).toFixed(3))+')';document.getElementById('r-frac').innerHTML=t;addH(t.replace(/<[^>]*>/g,''));}
+function cEq(){const a=+document.getElementById('ea').value,b=+document.getElementById('eb').value,c=+document.getElementById('ec').value;let t='';if(!a){t=b?'x = <b>'+Number((-c/b).toFixed(4))+'</b>':'Нет решений';}else{const D=b*b-4*a*c;t=D<0?'D = '+D+' → <b>Корней нет</b>':D==0?'x = <b>'+Number((-b/(2*a)).toFixed(4))+'</b>':'x₁ = <b>'+Number(((-b+Math.sqrt(D))/(2*a)).toFixed(4))+'</b>, x₂ = <b>'+Number(((-b-Math.sqrt(D))/(2*a)).toFixed(4))+'</b>';}document.getElementById('r-eq').innerHTML=t;addH('Уравнение: '+t.replace(/<[^>]*>/g,''));}
+function cIpoteka(){const pr=+document.getElementById('ip-price').value,dw=+document.getElementById('ip-down').value,s=Math.max(0,pr-dw),mo=(+document.getElementById('ip-years').value)*12,r=(+document.getElementById('ip-rate').value)/100/12;if(!s||!mo){document.getElementById('r-ipoteka').innerText='Проверьте сумму и срок';return;}const p=r?s*(r*Math.pow(1+r,mo))/(Math.pow(1+r,mo)-1):s/mo;const t='Сумма кредита: <b>'+s.toLocaleString()+' ₽</b><br>Платеж по ипотеке: <b>'+Math.round(p).toLocaleString()+' ₽/мес</b><br>Переплата за '+(mo/12)+' лет: <b>'+Math.round(p*mo-s).toLocaleString()+' ₽</b>';document.getElementById('r-ipoteka').innerHTML=t;addH('Ипотека: '+Math.round(p).toLocaleString()+' ₽/мес');}
+function cCred(){const m=document.getElementById('fm').value,s=+document.getElementById('cs').value,mo=+document.getElementById('cm').value,r=+document.getElementById('cr').value/100/12;let t='';if(m=='cred'){const p=r?s*(r*Math.pow(1+r,mo))/(Math.pow(1+r,mo)-1):s/mo;t='Ежемесячный платеж: <b>'+Math.round(p).toLocaleString()+' ₽/мес</b><br>Переплата по кредиту: <b>'+Math.round(p*mo-s).toLocaleString()+' ₽</b>';}else{const f=s*Math.pow(1+r,mo);t='Доход по вкладу: <b>+'+Math.round(f-s).toLocaleString()+' ₽</b><br>Итоговая сумма: <b>'+Math.round(f).toLocaleString()+' ₽</b>';}document.getElementById('r-cred').innerHTML=t;addH(t.replace(/<[^>]*>/g,''));}
+function setQ(v){document.getElementById('sq').value=v;sRun();}
+function sRun(){
+  const q=document.getElementById('sq').value.trim(),ql=q.toLowerCase(),words=ql.split(/\s+/);let ar=0;
+  for(let i=0;i<words.length;i++){const num=parseFloat(words.at(i).replace(',','.'));if(!isNaN(num)){if(num>=2000&&(words.at(i-1)=='до'||words.at(i-1)=='за'))document.getElementById('fbud').value=Math.min(200000,num);if(num>0&&num<1000&&words.at(i+1)&&(words.at(i+1).startsWith('м')||words.at(i+1).startsWith('кв')))ar=num;}}
+  const bud=+document.getElementById('fbud').value;document.getElementById('bval').innerText=bud.toLocaleString()+' ₽';
+  document.getElementById('shelp').innerText=ar>0?'📐 Расчет на '+ar+' м² с запасом 7%: нужно '+(ar*1.07).toFixed(2)+' м²':'';
+  const cat=document.getElementById('fcat').value,kw=words.filter(w=>w.length>1&&isNaN(parseFloat(w))&&w!='до'&&w!='за'&&!w.startsWith('м2')&&!w.startsWith('м²')&&!w.startsWith('кв'),
+{t:'Зимние шины Cordiant 205/55 R16 94T (Snow Cross 2 / Winter Drive 2)',c:'auto',p:6496,r:4.8,d:'Зимние шины 205/55 R16 для легковых авто, индекс нагрузки 94 (до 670 кг), скорость T (до 190 км/ч).',dns:'#no-link',ozon:'https://ozon.ru'},
+{t:'Видеорегистратор 70mai Dash Cam M310 / M200',c:'auto',p:5490,r:4.8,d:'Автомобильный видеорегистратор с углом обзора 130°, ночной съемкой, G-сенсором и управлением по Wi-Fi через приложение.',dns:'#no-link',ozon:'https://ozon.ru'}
+);
+  let f=db.filter(x=>{if(cat!='all'&&x.c!=cat)return false;const ep=(x.m2&&ar>0)?Math.ceil((ar*1.07)/x.pk)*x.pk*x.p:x.p;if(ep>bud)return false;if(kw.length)return kw.some(k=>(x.t+' '+x.d).toLowerCase().includes(k));return true;},
+{t:'Зимние шины Cordiant 205/55 R16 94T (Snow Cross 2 / Winter Drive 2)',c:'auto',p:6496,r:4.8,d:'Зимние шины 205/55 R16 для легковых авто, индекс нагрузки 94 (до 670 кг), скорость T (до 190 км/ч).',dns:'#no-link',ozon:'https://ozon.ru'},
+{t:'Видеорегистратор 70mai Dash Cam M310 / M200',c:'auto',p:5490,r:4.8,d:'Автомобильный видеорегистратор с углом обзора 130°, ночной съемкой, G-сенсором и управлением по Wi-Fi через приложение.',dns:'#no-link',ozon:'https://ozon.ru'}
+);
+  const srt=document.getElementById('fsort').value;if(srt=='rat')f.sort((a,b)=>b.r-a.r);if(srt=='chp')f.sort((a,b)=>a.p-b.p);if(srt=='exp')f.sort((a,b)=>b.p-a.p,
+{t:'Зимние шины Cordiant 205/55 R16 94T (Snow Cross 2 / Winter Drive 2)',c:'auto',p:6496,r:4.8,d:'Зимние шины 205/55 R16 для легковых авто, индекс нагрузки 94 (до 670 кг), скорость T (до 190 км/ч).',dns:'#no-link',ozon:'https://ozon.ru'},
+{t:'Видеорегистратор 70mai Dash Cam M310 / M200',c:'auto',p:5490,r:4.8,d:'Автомобильный видеорегистратор с углом обзора 130°, ночной съемкой, G-сенсором и управлением по Wi-Fi через приложение.',dns:'#no-link',ozon:'https://ozon.ru'}
+);
+  let h=f.map(x=>{
+    let pr=x.p.toLocaleString()+' ₽',ex='';
+    if(x.m2&&ar>0){const pk=Math.ceil((ar*1.07)/x.pk);pr='Итого: '+Math.round(pk*x.pk*x.p).toLocaleString()+' ₽';ex='<br><b>Нужно: '+pk+' уп.</b>';}
+    let btns='';
+    if(x.c=='stroy'){
+      if(x.lemana) btns+=`<a class="sbtn" style="background:#16a34a" target="_blank" rel="noopener" href="${x.lemana}">Лемана Про</a>`;
+      if(x.stroy) btns+=`<a class="sbtn" style="background:#d97706" target="_blank" rel="noopener" href="${x.stroy}">Стройландия</a>`;
+      if(x.vi) btns+=`<a class="sbtn" style="background:#dc2626" target="_blank" rel="noopener" href="${x.vi}">ВсеИнструменты</a>`;
+    } else {
+      const uDns=x.dns?x.dns:'#no-link', uYm=x.ym?x.ym:'#no-link', uOzon=x.ozon?x.ozon:'#no-link';
+      if(x.c=='tech'||x.c=='home') btns+=`<a class="sbtn" style="background:#f97316" target="_blank" rel="noopener" href="${uDns}">DNS</a>`;
+      btns+=`<a class="sbtn" style="background:#fc3f1d" target="_blank" rel="noopener" href="${uYm}">Я.Маркет</a>`;
+      btns+=`<a class="sbtn" style="background:#005bff" target="_blank" rel="noopener" href="${uOzon}">Ozon</a>`;
+    }
+    return `<div class="card"><div><small style="color:#d97706;font-weight:bold">★ ${x.r}</small><div style="font-weight:bold;margin:4px 0">${x.t}</div><p style="font-size:13px;color:#64748b">${x.d}${ex}</p></div><div><div style="font-size:18px;font-weight:bold;margin-top:8px">${pr}</div><div class="slinks">${btns}</div></div></div>`;
+  }).join('',
+{t:'Зимние шины Cordiant 205/55 R16 94T (Snow Cross 2 / Winter Drive 2)',c:'auto',p:6496,r:4.8,d:'Зимние шины 205/55 R16 для легковых авто, индекс нагрузки 94 (до 670 кг), скорость T (до 190 км/ч).',dns:'#no-link',ozon:'https://ozon.ru'},
+{t:'Видеорегистратор 70mai Dash Cam M310 / M200',c:'auto',p:5490,r:4.8,d:'Автомобильный видеорегистратор с углом обзора 130°, ночной съемкой, G-сенсором и управлением по Wi-Fi через приложение.',dns:'#no-link',ozon:'https://ozon.ru'}
+);
+  document.getElementById('slist').innerHTML=h||'Ничего не найдено';
+}
+if(location.hash)go(location.hash.slice(1));
+document.addEventListener("click",e=>{const a=e.target.closest("a");if(a&&a.getAttribute("href")=="#no-link"){e.preventDefault();document.getElementById("no-item-modal").style.display="flex";}});</script><div class="m-bg" id="no-item-modal" onclick="if(event.target==this)this.style.display='none'"><div class="m-box"><div style="font-size:38px;margin-bottom:10px">😕</div><h3 style="margin-bottom:8px;font-size:18px">Упс! В этом магазине товара сейчас нет</h3><p style="font-size:14px;color:var(--m);margin-bottom:18px">Прямая ссылка на эту модель в выбранном магазине пока не добавлена или товар закончился. Попробуйте соседний магазин из карточки!</p><button class="btn" style="width:100%" onclick="document.getElementById('no-item-modal').style.display='none'">Понятно</button></div></div><script>
+function toggleSet(){const p=document.getElementById('set-panel');if(p)p.style.display=(p.style.display=='block'?'none':'block');}
+</script><script>
+function applySet(){
+  const th=document.getElementById('s-theme').value,cl=document.getElementById('s-color').value,sz=document.getElementById('s-size').value;
+  window.decCount=+document.getElementById('s-dec').value;
+  document.body.classList.toggle('dark',th=='dark');
+  document.body.classList.toggle('big',sz=='big');
+  document.documentElement.style.setProperty('--p',cl);
+  try{localStorage.setItem('site_prefs',JSON.stringify({th,cl,sz,dec:window.decCount}));}catch(e){}
+}
+function copyRes(id){const t=document.getElementById(id).innerText;navigator.clipboard.writeText(t);alert('Результат скопирован: '+t);}
+try{const p=JSON.parse(localStorage.getItem('site_prefs'));if(p){document.getElementById('s-theme').value=p.th;document.getElementById('s-color').value=p.cl;document.getElementById('s-size').value=p.sz;document.getElementById('s-dec').value=p.dec;applySet();}}catch(e){}
+</script><script>
+function oldSmart(){
+  const rawQ=document.getElementById('sm-q').value.trim();
+  const rawP=+document.getElementById('sm-p').value;
+  const wbA=document.getElementById('btn-wb'),ozA=document.getElementById('btn-ozon'),dnA=document.getElementById('btn-dns'),ymA=document.getElementById('btn-ym');
+  const wbT=document.getElementById('st-wb'),ozT=document.getElementById('st-ozon'),dnT=document.getElementById('st-dns'),ymT=document.getElementById('st-ym');
+  if(!rawQ || rawP<=0){
+    const msg='Введите название товара и бюджет выше';
+    wbT.innerText=msg;ozT.innerText=msg;dnT.innerText=msg;ymT.innerText=msg;
+    wbA.href='#no-smart';ozA.href='#no-smart';dnA.href='#no-smart';ymA.href='#no-smart';
+    return;
+  }
+  const q=encodeURIComponent(rawQ), pStr=rawP.toLocaleString('ru-RU');
+  wbT.innerText=rawQ+' до '+pStr+' ₽ на Wildberries (высокий рейтинг)';
+  ozT.innerText=rawQ+' до '+pStr+' ₽ на Ozon (высокий рейтинг)';
+  dnT.innerText=rawQ+' до '+pStr+' ₽ в DNS (высокий рейтинг)';
+  ymT.innerText=rawQ+' до '+pStr+' ₽ на Яндекс Маркете (высокий рейтинг)';
+  wbA.href='https://wildberries.ru;
+  ozA.href='https://ozon.ru';
+  dnA.href='https://dns-shop.ru;
+  ymA.href='https://yandex.ru;
+}
+document.addEventListener('click',function(e){
+  const a=e.target.closest('a');
+  if(a && a.getAttribute('href')=='#no-smart'){
+    e.preventDefault();
+    const qIn=document.getElementById('sm-q'),pIn=document.getElementById('sm-p');
+    if(!qIn.value.trim()) qIn.focus(); else pIn.focus();
+  }
+});
+</script>
+<script>
+function oldSmart(){
+  const qEl=document.getElementById('sm-q'), pEl=document.getElementById('sm-p');
+  if(!qEl || !pEl) return;
+  const rawQ=qEl.value.trim(), rawP=+pEl.value;
+  const ids=Array('wb','ozon','dns','ym');
+  if(!rawQ || rawP<=0){
+    ids.forEach(k=>{
+      document.getElementById('st-'+k).innerText='Введите название товара и бюджет выше';
+      document.getElementById('btn-'+k).setAttribute('href','#no-smart');
+    });
+    return;
+  }
+  const q=encodeURIComponent(rawQ), pStr=rawP.toLocaleString('ru-RU');
+  document.getElementById('st-wb').innerText=rawQ+' до '+pStr+' ₽ на Wildberries (высокий рейтинг)';
+  document.getElementById('st-ozon').innerText=rawQ+' до '+pStr+' ₽ на Ozon (высокий рейтинг)';
+  document.getElementById('st-dns').innerText=rawQ+' до '+pStr+' ₽ в DNS (высокий рейтинг)';
+  document.getElementById('st-ym').innerText=rawQ+' до '+pStr+' ₽ на Яндекс Маркете (высокий рейтинг)';
+  document.getElementById('btn-wb').href='https://wildberries.ru;
+  document.getElementById('btn-ozon').href='https://ozon.ru';
+  document.getElementById('btn-dns').href='https://dns-shop.ru;
+  document.getElementById('btn-ym').href='https://yandex.ru;
+}
+document.getElementById('sm-q').addEventListener('input',oldSmart);
+document.getElementById('sm-p').addEventListener('input',oldSmart);
+oldSmart();
+</script><script>
+window.search=function(){
+  if(typeof db==='undefined') return;
+  const q=(document.getElementById('q')?.value||'').toLowerCase().trim();
+  const cat=document.getElementById('fcat')?.value||'all';
+  const bud=+(document.getElementById('fbud')?.value||200000);
+  const srt=document.getElementById('fsort')?.value||'rate';
+  const bv=document.getElementById('bval'); if(bv) bv.innerText=bud.toLocaleString('ru-RU')+' ₽';
+  let f=db.filter(x=>(cat=='all'||x.c==cat)&&x.p<=bud&&(!q||x.t.toLowerCase().includes(q)||x.d.toLowerCase().includes(q)));
+  if(srt=='rate') f.sort((a,b)=>b.r-a.r);
+  if(srt=='asc') f.sort((a,b)=>a.p-b.p);
+  if(srt=='desc') f.sort((a,b)=>b.p-a.p);
+  const h=f.map(x=>{
+    let btns='';
+    if(x.c=='stroy'){
+      if(x.lemana) btns+=`<a class="sbtn" style="background:#16a34a" target="_blank" rel="noopener" href="${x.lemana}">Лемана Про</a>`;
+      if(x.stroy) btns+=`<a class="sbtn" style="background:#d97706" target="_blank" rel="noopener" href="${x.stroy}">Стройландия</a>`;
+      if(x.vi) btns+=`<a class="sbtn" style="background:#dc2626" target="_blank" rel="noopener" href="${x.vi}">ВсеИнструменты</a>`;
+    } else {
+      if(x.c=='tech'||x.c=='home') btns+=`<a class="sbtn" style="background:#f97316" target="_blank" rel="noopener" href="${x.dns||'#no-link'}">DNS</a>`;
+      btns+=`<a class="sbtn" style="background:#fc3f1d" target="_blank" rel="noopener" href="${x.ym||'#no-link'}">Я.Маркет</a>`;
+      btns+=`<a class="sbtn" style="background:#005bff" target="_blank" rel="noopener" href="${x.ozon||'#no-link'}">Ozon</a>`;
+    }
+    return `<div class="card"><div><small style="color:#d97706;font-weight:bold">★ ${x.r}</small><div style="font-weight:bold;margin:4px 0">${x.t}</div><p style="font-size:13px;color:#64748b">${x.d}</p></div><div><div style="font-size:18px;font-weight:bold;margin-top:8px">${x.p.toLocaleString('ru-RU')} ₽</div><div class="slinks">${btns}</div></div></div>`;
+  }).join('');
+  const sl=document.getElementById('slist'); if(sl) sl.innerHTML=h||'<p style="color:var(--m)">По выбранным фильтрам товаров не найдено.</p>';
+};
+window.search();
+</script><script>
+function oldSmart() {
+  var qEl = document.getElementById('sm-q');
+  var pEl = document.getElementById('sm-p');
+  if (!qEl || !pEl) return;
+  var rQ = qEl.value.trim();
+  var rP = Number(pEl.value);
+  var ids = Array('wb', 'ozon', 'dns', 'ym');
+  if (!rQ || rP <= 0) {
+    ids.forEach(function(k) {
+      document.getElementById('st-' + k).innerText = 'Введите название товара и бюджет выше';
+      document.getElementById('btn-' + k).setAttribute('href', '#sm-q');
+    });
+    return;
+  }
+  var pStr = rP.toLocaleString('ru-RU');
+  document.getElementById('st-wb').innerText = rQ + ' до ' + pStr + ' ₽ на Wildberries (высокий рейтинг)';
+  document.getElementById('st-ozon').innerText = rQ + ' до ' + pStr + ' ₽ на Ozon (высокий рейтинг)';
+  document.getElementById('st-dns').innerText = rQ + ' до ' + pStr + ' ₽ в DNS (высокий рейтинг)';
+  document.getElementById('st-ym').innerText = rQ + ' до ' + pStr + ' ₽ на Яндекс Маркете (высокий рейтинг)';
+
+  var uWb = 'https://wildberries.ru?' + new URLSearchParams({page: 1, sort: 'rate', search: rQ, priceU: '0;' + (rP * 100)}).toString();
+  var uOz = 'https://ozon.ru?' + new URLSearchParams({text: rQ, from_global: 'true', sorting: 'rating', currency_price: '0.000;' + rP + '.000'}).toString();
+  var uDn = 'https://dns-shop.ru?' + new URLSearchParams({q: rQ, rating: 1, order: 'rating', price: '0-' + rP}).toString();
+  var uYm = 'https://yandex.ru?' + new URLSearchParams({text: rQ, how: 'rating', priceto: rP}).toString();
+
+  document.getElementById('btn-wb').setAttribute('href', uWb);
+  document.getElementById('btn-ozon').setAttribute('href', uOz);
+  document.getElementById('btn-dns').setAttribute('href', uDn);
+  document.getElementById('btn-ym').setAttribute('href', uYm);
+}
+document.getElementById('sm-q').addEventListener('input', oldSmart);
+document.getElementById('sm-p').addEventListener('input', oldSmart);
+oldSmart();
+</script><script>function fixAll(){var qE=document.getElementById("sm-q"),pE=document.getElementById("sm-p");if(!qE||!pE)return;var rQ=qE.value.trim(),rP=+pE.value,ids=Array("wb","ozon","dns","ym");if(!rQ||rP<=0){ids.forEach(function(k){document.getElementById("st-"+k).innerText="\u0412\u0432\u0435\u0434\u0438\u0442\u0435 \u043d\u0430\u0437\u0432\u0430\u043d\u0438\u0435 \u0442\u043e\u0432\u0430\u0440\u0430 \u0438 \u0431\u044e\u0434\u0436\u0435\u0442 \u0432\u044b\u0448\u0435";document.getElementById("btn-"+k).removeAttribute("href")});return}var q=encodeURIComponent(rQ),pS=rP.toLocaleString("ru-RU");document.getElementById("st-wb").innerText=rQ+" \u0434\u043e "+pS+" \u20bd \u043d\u0430 Wildberries (\u0432\u044b\u0441\u043e\u043a\u0438\u0439 \u0440\u0435\u0439\u0442\u0438\u043d\u0433)";document.getElementById("st-ozon").innerText=rQ+" \u0434\u043e "+pS+" \u20bd \u043d\u0430 Ozon (\u0432\u044b\u0441\u043e\u043a\u0438\u0439 \u0440\u0435\u0439\u0442\u0438\u043d\u0433)";document.getElementById("st-dns").innerText=rQ+" \u0434\u043e "+pS+" \u20bd \u0432 DNS (\u0432\u044b\u0441\u043e\u043a\u0438\u0439 \u0440\u0435\u0439\u0442\u0438\u043d\u0433)";document.getElementById("st-ym").innerText=rQ+" \u0434\u043e "+pS+" \u20bd \u043d\u0430 \u042f\u043d\u0434\u0435\u043a\u0441 \u041c\u0430\u0440\u043a\u0435\u0442\u0435 (\u0432\u044b\u0441\u043e\u043a\u0438\u0439 \u0440\u0435\u0439\u0442\u0438\u043d\u0433)";document.getElementById("btn-wb").href="https://wildberries.ru"+q+"&priceU=0%3B"+(rP*100);document.getElementById("btn-ozon").href="https://ozon.ru"+q+"&from_global=true&sorting=rating&currency_price=0.000%3B"+rP+".000";document.getElementById("btn-dns").href="https://dns-shop.ru"+q+"&rating=1&order=rating&price=0-"+rP;document.getElementById("btn-ym").href="https://yandex.ru"+q+"&how=rating&priceto="+rP}document.getElementById("sm-q").oninput=fixAll;document.getElementById("sm-p").oninput=fixAll;fixAll();</script><script>(function(){var qE=document.getElementById("sm-q"),pE=document.getElementById("sm-p");function go(){if(!qE||!pE)return;var rQ=qE.value.trim(),rP=Number(pE.value),ids=Array("wb","ozon","dns","ym");if(!rQ||rP<=0){ids.forEach(function(k){var t=document.getElementById("st-"+k),el=document.getElementById("btn-"+k);if(t)t.innerText="\u0412\u0432\u0435\u0434\u0438\u0442\u0435 \u043d\u0430\u0437\u0432\u0430\u043d\u0438\u0435 \u0442\u043e\u0432\u0430\u0440\u0430 \u0438 \u0431\u044e\u0434\u0436\u0435\u0442 \u0432\u044b\u0448\u0435";if(el)el.removeAttribute("href")});return}var pS=rP.toLocaleString("ru-RU");document.getElementById("st-wb").innerText=rQ+" \u0434\u043e "+pS+" \u20bd \u043d\u0430 Wildberries (\u0432\u044b\u0441\u043e\u043a\u0438\u0439 \u0440\u0435\u0439\u0442\u0438\u043d\u0433)";document.getElementById("st-ozon").innerText=rQ+" \u0434\u043e "+pS+" \u20bd \u043d\u0430 Ozon (\u0432\u044b\u0441\u043e\u043a\u0438\u0439 \u0440\u0435\u0439\u0442\u0438\u043d\u0433)";document.getElementById("st-dns").innerText=rQ+" \u0434\u043e "+pS+" \u20bd \u0432 DNS (\u0432\u044b\u0441\u043e\u043a\u0438\u0439 \u0440\u0435\u0439\u0442\u0438\u043d\u0433)";document.getElementById("st-ym").innerText=rQ+" \u0434\u043e "+pS+" \u20bd \u043d\u0430 \u042f\u043d\u0434\u0435\u043a\u0441 \u041c\u0430\u0440\u043a\u0435\u0442\u0435 (\u0432\u044b\u0441\u043e\u043a\u0438\u0439 \u0440\u0435\u0439\u0442\u0438\u043d\u0433)";document.getElementById("btn-wb").href="https://wildberries.ru?"+new URLSearchParams({sort:"rate",search:rQ,priceU:"0;"+(rP*100)});document.getElementById("btn-ozon").href="https://ozon.ru?"+new URLSearchParams({from_global:"true",sorting:"rating",text:rQ,currency_price:"0.000;"+rP+".000"});document.getElementById("btn-dns").href="https://dns-shop.ru?"+new URLSearchParams({order:"rating",q:rQ,price:"0-"+rP});document.getElementById("btn-ym").href="https://yandex.ru?"+new URLSearchParams({how:"rating",text:rQ,priceto:rP})}if(qE&&pE){qE.oninput=go;pE.oninput=go;go()}})();</script><script>(function(){var qE=document.getElementById("sm-q"),pE=document.getElementById("sm-p");function go(){if(!qE||!pE)return;var rQ=qE.value.trim(),rP=Number(pE.value),ids=Array("wb","ozon","dns","ym");if(!rQ||rP<=0){ids.forEach(function(k){var t=document.getElementById("st-"+k),el=document.getElementById("btn-"+k);if(t)t.innerText="\u0412\u0432\u0435\u0434\u0438\u0442\u0435 \u043d\u0430\u0437\u0432\u0430\u043d\u0438\u0435 \u0442\u043e\u0432\u0430\u0440\u0430 \u0438 \u0431\u044e\u0434\u0436\u0435\u0442 \u0432\u044b\u0448\u0435";if(el)el.removeAttribute("href")});return}var pS=rP.toLocaleString("ru-RU");document.getElementById("st-wb").innerText=rQ+" \u0434\u043e "+pS+" \u20bd \u043d\u0430 Wildberries (\u0432\u044b\u0441\u043e\u043a\u0438\u0439 \u0440\u0435\u0439\u0442\u0438\u043d\u0433)";document.getElementById("st-ozon").innerText=rQ+" \u0434\u043e "+pS+" \u20bd \u043d\u0430 Ozon (\u0432\u044b\u0441\u043e\u043a\u0438\u0439 \u0440\u0435\u0439\u0442\u0438\u043d\u0433)";document.getElementById("st-dns").innerText=rQ+" \u0434\u043e "+pS+" \u20bd \u0432 DNS (\u0432\u044b\u0441\u043e\u043a\u0438\u0439 \u0440\u0435\u0439\u0442\u0438\u043d\u0433)";document.getElementById("st-ym").innerText=rQ+" \u0434\u043e "+pS+" \u20bd \u043d\u0430 \u042f\u043d\u0434\u0435\u043a\u0441 \u041c\u0430\u0440\u043a\u0435\u0442\u0435 (\u0432\u044b\u0441\u043e\u043a\u0438\u0439 \u0440\u0435\u0439\u0442\u0438\u043d\u0433)";var urls={wb:"https://wildberries.ru?"+new URLSearchParams({sort:"rate",search:rQ}),ozon:"https://ozon.ru?"+new URLSearchParams({sorting:"rating",text:rQ}),dns:"https://dns-shop.ru?"+new URLSearchParams({order:"rating",q:rQ}),ym:"https://yandex.ru?"+new URLSearchParams({how:"rating",text:rQ,priceto:rP})};ids.forEach(function(k){var el=document.getElementById("btn-"+k);el.href=urls[k];el.rel="noreferrer noopener"})}if(qE&&pE){qE.oninput=go;pE.oninput=go;go()}})();</script><script>
+function updSmart() {
+  var q = document.getElementById('sm-q').value.trim();
+  var p = Number(document.getElementById('sm-p').value);
+  var pStr = p > 0 ? ' до ' + p.toLocaleString('ru-RU') + ' ₽' : '';
+  var txt = q ? q + pStr + ' (высокий рейтинг)' : 'Введите товар и бюджет выше';
+  document.getElementById('t-wb').innerText = q ? txt + ' на Wildberries' : txt;
+  document.getElementById('t-oz').innerText = q ? txt + ' на Ozon' : txt;
+  document.getElementById('t-dn').innerText = q ? txt + ' в DNS' : txt;
+  document.getElementById('t-ym').innerText = q ? txt + ' на Яндекс Маркете' : txt;
+}
+function goShop(m) {
+  var q = document.getElementById('sm-q').value.trim();
+  var p = Number(document.getElementById('sm-p').value);
+  if (!q) { alert('Введите название товара!'); return false; }
+  var e = encodeURIComponent(q);
+  var u = '';
+    var h = 'https://';
+  if (m === 'wb') u = h + 'www.wildberries.ru/catalog/0/search.aspx?sort=rate&search=' + e;
+  if (m === 'oz') u = h + 'www.ozon.ru/search/?sorting=rating&text=' + e;
+  if (m === 'dn') u = h + 'www.dns-shop.ru/search/?order=rating&q=' + e;
+  if (m === 'ym') u = h + 'market.yandex.ru/search?how=rating&text=' + e + (p > 0 ? '&priceto=' + p : '');
+
+  window.open(u, '_blank');
+  return false;
+}
+document.getElementById('sm-q').addEventListener('input', updSmart);
+document.getElementById('sm-p').addEventListener('input', updSmart);
+function calcCal() {
+  var sex = document.getElementById('c-sex').value;
+  var age = Number(document.getElementById('c-age').value);
+  var h = Number(document.getElementById('c-h').value);
+  var w = Number(document.getElementById('c-w').value);
+  var act = Number(document.getElementById('c-act').value);
+  var goal = Number(document.getElementById('c-goal').value);
+  if (age < 18 || h < 120 || w < 35) return;
+
+  var bmi = (w / ((h / 100) * (h / 100))).toFixed(1);
+  var bmiTxt = bmi < 18.5 ? 'Недостаток веса' : bmi < 25 ? 'Норма' : bmi < 30 ? 'Избыточный вес' : 'Ожирение';
+
+  var bmr = (10 * w) + (6.25 * h) - (5 * age) + (sex === 'm' ? 5 : -161);
+  var minSafe = sex === 'm' ? 1500 : 1200;
+  var kcal = Math.max(minSafe, Math.round(bmr * act * goal));
+  var prot = Math.round(w * (goal < 1 ? 1.8 : 1.6));
+  var fat = Math.round(w * 0.9);
+  var carb = Math.max(50, Math.round((kcal - prot * 4 - fat * 9) / 4));
+
+  document.getElementById('c-res').innerHTML =
+    'ИМТ: ' + bmi + ' (' + bmiTxt + ') • Норма: ' + kcal + ' ккал/день<br>' +
+    'БЖУ: Белки ' + prot + ' г • Жиры ' + fat + ' г • Углеводы ' + carb + ' г';
+
+  var tip = '💡 Совет: для точного контроля удобно использовать кухонные и умные напольные весы. ';
+  if (goal < 1) tip += 'При дефиците держите белок около ' + prot + ' г/день и не опускайтесь ниже ' + minSafe + ' ккал, чтобы уходил жир, а не мышцы.';
+  else if (goal > 1) tip += 'Профицит +15% даёт плавный набор без лишнего жира — добавьте 2–3 силовые тренировки в неделю.';
+  else tip += 'Питайтесь по правилу тарелки: половина — овощи, четверть — белок, четверть — сложные гарниры.';
+  document.getElementById('c-tip').innerText = tip;
+}
+calcCal();
+</script>
+</body></html>
